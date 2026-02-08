@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Be My Valentine</title>
+
+<style>
+:root {
+  --pink: #e25572;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #fce7ec, #fdeff2);
+  font-family: "Inter", "Segoe UI", sans-serif;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Floating Hearts Background ===== */
+.bg-hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-heart {
+  position: absolute;
+  bottom: -20px;
+  color: var(--pink);
+  opacity: 0.25;
+  animation: floatUp 10s linear forwards;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-110vh); opacity: 0; }
+}
+
+/* ===== Envelope ===== */
+.envelope {
+  width: 320px;
+  height: 220px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+
+.envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #ff6f8e, var(--pink));
+  clip-path: polygon(0 0, 100% 0, 50% 55%);
+  border-radius: 14px;
+  transform-origin: top;
+  transition: transform 0.8s ease;
+}
+
+.envelope.open::before { transform: rotateX(180deg); }
+
+.letter {
+  position: absolute;
+  inset: 18px;
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: 0.8s ease;
+  overflow-y: auto;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  max-height: 190px;
+}
+
+.envelope.open .letter {
+  transform: translateY(-40px);
+  opacity: 1;
+}
+
+/* ===== Question ===== */
+.question {
+  margin-top: 30px;
+  text-align: center;
+  z-index: 2;
+}
+
+.buttons {
+  position: relative;
+  width: 300px;
+  height: 80px;
+  margin: auto;
+}
+
+button {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  position: absolute;
+  font-size: 0.9rem;
+  transition: transform 0.2s ease;
+}
+
+#yes {
+  background: var(--pink);
+  color: white;
+  left: 50%;
+  transform: translateX(-130%);
+}
+
+#no {
+  background: #eee;
+  color: var(--pink);
+  left: 50%;
+  transform: translateX(30%);
+}
+
+/* ===== Cat ===== */
+.cat {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  width: 80px;
+  pointer-events: none;
+  transition: transform 0.25s ease;
+  z-index: 3;
+}
+
+.cat img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cat.jump { transform: translateY(-20px) scale(1.1); }
+.cat.flip { transform: scaleX(-1); }
+
+/* ===== Cat comment attached to cat ===== */
+.cat-comment {
+  position: fixed;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid var(--pink);
+  border-radius: 14px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: #e25572;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(0);
+  transition: opacity 0.2s ease;
+  max-width: 220px;
+  z-index: 4;
+}
+
+/* ===== Ending ===== */
+.ending {
+  position: fixed;
+  inset: 0;
+  background: black;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s ease;
+  z-index: 10;
+}
+
+.ending.show {
+  opacity: 1;
+  pointer-events: all;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-hearts" id="hearts"></div>
+
+<div class="envelope" id="env">
+  <div class="letter">
+    <h3 id="typedName" style="color:#e25572"></h3>
+    <p>
+🌹💖 To my sweet Marmar 💖🌹<br><br>
+Every moment with you feels right.<br>
+Every day feels warmer.<br>
+There’s only one answer I’m hoping for 💕🐄🐱… that we stay together forever.<br><br>
+"إنت عمري اللي ابتدا بيك"<br>
+"ما أغلاش اللي في قلبي عليك"<br><br>
+Being with you turns even the smallest moments into magic. I promise to always love you, protect you, and make you laugh every day 💕🐄🐱.<br><br>
+Forever yours, with all the love Sheref.<br>
+💌❤️🐄🐱
+    </p>
+  </div>
+</div>
+
+<div class="question">
+  <h3 style="color:#e25572">Will you be my Valentine?</h3>
+  <div class="buttons">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 🙈</button>
+  </div>
+</div>
+
+<!-- Cat -->
+<div class="cat" id="cat" title="flfl 🖤">
+  <img src="flfl.png.png" alt="flfl the cat">
+</div>
+
+<!-- Cat comment bubble -->
+<div class="cat-comment" id="catComment"></div>
+
+<div class="ending" id="ending">
+  You chose love.<br>
+  And I choose you. ❤️
+</div>
+
+<!-- Sounds -->
+<audio id="meow" src="https://assets.mixkit.co/sfx/preview/mixkit-cat-meow-119.mp3"></audio>
+<audio id="heartbeat" src="https://assets.mixkit.co/sfx/preview/mixkit-heartbeat-fast-1117.mp3" loop></audio>
+
+<script>
+const herName = "Marmar";
+
+const hearts = document.getElementById("hearts");
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const cat = document.getElementById("cat");
+const catComment = document.getElementById("catComment");
+const meow = document.getElementById("meow");
+const heartbeat = document.getElementById("heartbeat");
+const ending = document.getElementById("ending");
+const typedName = document.getElementById("typedName");
+
+/* Typewriter */
+let i = 0;
+function typeName() {
+  if (i < herName.length) {
+    typedName.textContent += herName[i];
+    i++;
+    setTimeout(typeName, 120);
+  }
+}
+
+/* Envelope open */
+document.getElementById("env").onclick = () => {
+  document.getElementById("env").classList.add("open");
+  heartbeat.volume = 0.1;
+  heartbeat.play();
+  typeName();
+};
+
+/* Hearts background */
+setInterval(() => {
+  const h = document.createElement("div");
+  h.className = "bg-heart";
+  h.innerText = "♥";
+  h.style.left = Math.random() * 100 + "%";
+  h.style.fontSize = 10 + Math.random() * 20 + "px";
+  hearts.appendChild(h);
+  setTimeout(() => h.remove(), 10000);
+}, 500);
+
+/* Cat follows cursor */
+let mouseX = 0;
+document.addEventListener("mousemove", e => mouseX = e.clientX);
+
+setInterval(() => {
+  const catX = cat.offsetLeft;
+  const diff = mouseX - catX - 40;
+  if (diff < 0) cat.classList.add("flip");
+  else cat.classList.remove("flip");
+  cat.style.left = catX + diff * 0.05 + "px";
+
+  // Keep comment bubble attached
+  const catRect = cat.getBoundingClientRect();
+  catComment.style.left = `${catRect.left + catRect.width/2 - 60}px`;
+  catComment.style.top = `${catRect.top - 50}px`;
+}, 30);
+
+/* NO button moves + comment update */
+const catMessages = [
+  "Hehe, try again! 😸",
+  "Nope! Not allowed! 🐾",
+  "Come on… click YES! 💖",
+  "Mrrrr… I said YES! 🐱",
+  "I’m watching you… 😼",
+  "Don’t make me jump! 😹"
+];
+
+noBtn.addEventListener("mouseenter", () => {
+  const xMove = Math.random() * 400 - 200; 
+  const yMove = Math.random() * 120 - 60;  
+  noBtn.style.transform = `translate(${xMove}px, ${yMove}px)`;
+
+  cat.classList.add("jump");
+  meow.currentTime = 0;
+  meow.play();
+  setTimeout(() => cat.classList.remove("jump"), 300);
+
+  const msg = catMessages[Math.floor(Math.random() * catMessages.length)];
+  catComment.textContent = msg;
+  catComment.style.opacity = 1;
+  setTimeout(() => catComment.style.opacity = 1, 0); // keep visible while hovering
+});
+
+/* YES button grows */
+let scale = 1;
+setInterval(() => {
+  scale += 0.03;
+  yesBtn.style.transform = `translateX(-130%) scale(${scale})`;
+}, 1000);
+
+/* YES click */
+yesBtn.onclick = () => {
+  meow.play();
+  heartbeat.pause();
+  setTimeout(() => ending.classList.add("show"), 800);
+};
+</script>
+
+</body>
+</html>
